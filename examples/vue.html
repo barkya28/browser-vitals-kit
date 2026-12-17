@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Page time in Vue</title>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="module">
+      import { createApp, h } from "vue";
+      import { usePageTime } from "./usePageTime.ts";
+      createApp({
+        setup() {
+          const latest = usePageTime();
+          return () =>
+            h("p", "Page status: " + (latest.value?.phase ?? "starting"));
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>

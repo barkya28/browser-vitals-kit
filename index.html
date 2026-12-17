@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Page time · Browser Vitals Kit</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f4ee;
+        color: #123e36;
+        font: 16px/1.5 system-ui;
+      }
+      main {
+        max-width: 830px;
+        padding: 6vh 5vw;
+        margin: auto;
+      }
+      header,
+      section,
+      li,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        border-bottom: 1px solid #afbeb7;
+        padding-bottom: 16px;
+      }
+      b,
+      output,
+      li,
+      small {
+        font: 600 13px monospace;
+      }
+      h1 {
+        font-size: clamp(32px, 6vw, 56px);
+        letter-spacing: -0.05em;
+        margin: 34px 0 0;
+      }
+      p {
+        margin: 6px 0 24px;
+      }
+      output {
+        background: #daf5b7;
+        border-radius: 20px;
+        padding: 8px 14px;
+      }
+      section {
+        background: #123e36;
+        border-radius: 18px;
+        padding: 30px;
+        color: white;
+        flex-wrap: wrap;
+      }
+      strong {
+        display: block;
+        font: 500 clamp(24px, 5vw, 46px) monospace;
+        color: #cafd96;
+        letter-spacing: -0.06em;
+      }
+      button {
+        background: #123e36;
+        color: white;
+        border: 0;
+        font: inherit;
+        border-radius: 8px;
+        padding: 10px 20px;
+        cursor: pointer;
+      }
+      footer {
+        margin: 24px 0;
+      }
+      ol {
+        padding: 0;
+      }
+      li {
+        border-top: 1px solid #c4cec5;
+        padding: 15px 0;
+        flex-wrap: wrap;
+      }
+      small {
+        font-weight: 400;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b>◩ BROWSER VITALS KIT</b
+        ><output id="phase" aria-live="polite"></output>
+      </header>
+      <h1>Where did the time go?</h1>
+      <p>
+        Switch tabs and come back. Compare visible time with time spent in the
+        background.
+      </p>
+      <section>
+        <div>Visible<strong id="visible"></strong></div>
+        <div>Hidden<strong id="hidden"></strong></div>
+        <div>Cache restores<strong id="restores"></strong></div>
+      </section>
+      <footer>
+        <b>EVENT LOG</b><button id="toggle">Stop tracking</button>
+      </footer>
+      <ol id="events"></ol>
+      <small
+        >Local measurements only. Visibility does not prove attention.</small
+      >
+    </main>
+    <script type="module">
+      import { watchPage } from "./dist/index.js";
+      const get = (id) => document.getElementById(id);
+      const seconds = (ms) => (ms / 1000).toFixed(2) + "s";
+      let monitor, frame;
+      function render(state) {
+        get("phase").textContent = state.phase;
+        get("visible").textContent = seconds(state.visibleMs);
+        get("hidden").textContent = seconds(state.hiddenMs);
+        get("restores").textContent = state.restores;
+      }
+      function tick() {
+        render(monitor.snapshot());
+        frame = requestAnimationFrame(tick);
+      }
+      function start() {
+        get("events").replaceChildren();
+        monitor = watchPage((state, reason) => {
+          render(state);
+          const row = document.createElement("li");
+          const label = document.createElement("span");
+          label.textContent = reason + " → " + state.phase;
+          row.append(label, new Date().toLocaleTimeString());
+          const log = get("events");
+          log.prepend(row);
+          if (log.children.length > 12) log.lastChild.remove();
+          if (state.phase === "stopped") {
+            cancelAnimationFrame(frame);
+            get("toggle").textContent = "Start again";
+          }
+        });
+        get("toggle").textContent = "Stop tracking";
+        tick();
+      }
+      get("toggle").onclick = () =>
+        monitor.snapshot().phase === "stopped" ? start() : monitor.stop();
+      start();
+    </script>
+  </body>
+</html>

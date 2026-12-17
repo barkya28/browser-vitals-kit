@@ -1,0 +1,31 @@
+{
+  "name": "@barkya28/browser-vitals-kit",
+  "version": "0.1.0",
+  "description": "Measure visible time and page lifecycle transitions in the browser, without storage or network calls.",
+  "type": "module",
+  "sideEffects": false,
+  "license": "MIT",
+  "repository": "github:barkya28/browser-vitals-kit",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && tsc -p tsconfig.check.json && node --test test/unit.mjs && playwright test",
+    "demo": "npm run build && vite --host 127.0.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^22.20.8",
+    "prettier": "^3.6.2",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.0",
+    "vue": "^3.5.47"
+  }
+}
